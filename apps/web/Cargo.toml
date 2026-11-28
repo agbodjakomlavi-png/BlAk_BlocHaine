@@ -1,0 +1,12 @@
+[package]
+name = "agreement_web"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+dioxus = { workspace = true, features = ["web", "router", "launch"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+wallet_adapter = { workspace = true }

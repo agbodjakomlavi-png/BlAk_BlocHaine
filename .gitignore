@@ -1,0 +1,41 @@
+# Rust
+/target/
+**/target/
+Cargo.lock.bak
+**/*.rs.bk
+
+# Anchor / Solana
+/chain/target/
+/chain/.anchor/
+/chain/test-ledger/
+/chain/deployments/
+*.so
+
+# Env & secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+id.json
+keypair.json
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Node (Anchor tests only)
+node_modules/
+yarn-error.log
+
+# Dioxus
+dist/
+apps/web/dist/
+
+# Coverage / misc
+coverage/
+*.log
+.direnv/

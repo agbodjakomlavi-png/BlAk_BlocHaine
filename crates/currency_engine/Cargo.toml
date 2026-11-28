@@ -1,0 +1,13 @@
+[package]
+name = "currency_engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "ISO 4217 currency catalog engine"
+
+[dependencies]
+domain = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+rust_decimal = { workspace = true }

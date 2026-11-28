@@ -1,0 +1,16 @@
+[application]
+name = "agreement_web"
+default_platform = "web"
+out_dir = "dist"
+asset_dir = "src/assets"
+
+[web.app]
+title = "Agreement Platform"
+
+[web.watcher]
+reload_html = true
+watch_path = ["src"]
+
+[web.resource]
+style = []
+script = []

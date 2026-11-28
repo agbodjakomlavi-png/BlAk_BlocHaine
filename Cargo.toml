@@ -1,0 +1,80 @@
+[workspace]
+resolver = "2"
+members = [
+    "apps/api",
+    "apps/web",
+    "crates/domain",
+    "crates/application",
+    "crates/integrity_engine",
+    "crates/currency_engine",
+    "crates/fx_engine",
+    "crates/ai_engine",
+    "crates/payment_engine",
+    "crates/x402_adapter",
+    "crates/chain_client",
+    "crates/wallet_adapter",
+    "crates/infrastructure",
+    "workers/chain_indexer",
+    "workers/currency_sync",
+    "workers/payment_reconciler",
+]
+exclude = [
+    "chain",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+[workspace.dependencies]
+# Internal crates
+domain = { path = "crates/domain" }
+application = { path = "crates/application" }
+integrity_engine = { path = "crates/integrity_engine" }
+currency_engine = { path = "crates/currency_engine" }
+fx_engine = { path = "crates/fx_engine" }
+ai_engine = { path = "crates/ai_engine" }
+payment_engine = { path = "crates/payment_engine" }
+x402_adapter = { path = "crates/x402_adapter" }
+chain_client = { path = "crates/chain_client" }
+wallet_adapter = { path = "crates/wallet_adapter" }
+infrastructure = { path = "crates/infrastructure" }
+
+# Async / web
+tokio = { version = "1.43", features = ["rt-multi-thread", "macros", "signal", "sync", "time"] }
+axum = { version = "0.8", features = ["macros"] }
+tower = { version = "0.5", features = ["limit", "util"] }
+tower-http = { version = "0.6", features = ["cors", "trace", "limit", "request-id"] }
+dioxus = { version = "0.7" }
+
+# Serde / data
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+serde_jcs = "0.4"
+uuid = { version = "1.11", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde", "clock"] }
+rust_decimal = { version = "1.36", features = ["serde-with-str"] }
+rust_decimal_macros = "1.36"
+
+# Crypto / integrity
+sha2 = "0.10"
+hex = "0.4"
+
+# Database
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "uuid", "chrono", "rust_decimal", "migrate", "macros"] }
+
+# HTTP client
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+
+# Errors / logging / config
+thiserror = "2.0"
+anyhow = "1.0"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+dotenvy = "0.15"
+async-trait = "0.1"
+base64 = "0.22"
+
+[profile.release]
+lto = true
+codegen-units = 1
