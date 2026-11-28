@@ -1,0 +1,22 @@
+name: Staging
+
+on:
+  workflow_dispatch:
+
+jobs:
+  staging-check:
+    name: Staging readiness (manual)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo test --workspace
+      - name: Remind free-tier policy
+        run: |
+          echo "Staging must stay on free Neon/Upstash/Supabase tiers."
+          echo "No paid runners, no auto upgrades, no Mainnet."

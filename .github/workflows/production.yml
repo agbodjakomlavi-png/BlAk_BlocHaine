@@ -1,0 +1,21 @@
+name: Production
+
+on:
+  workflow_dispatch:
+
+jobs:
+  production-gate:
+    name: Manual production gate
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Block until approvals and backups verified
+        run: |
+          echo "Production requires:"
+          echo "1) Manual environment approval"
+          echo "2) Verified restorable backup"
+          echo "3) Expand-compatible migrations only"
+          echo "4) Health checks after deploy"
+          echo "5) Previous version retained for app rollback"
+          echo "This workflow does not auto-deploy paid hosts."

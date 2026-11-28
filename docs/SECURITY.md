@@ -11,6 +11,9 @@
 - Signer, owner, PDA seeds, mint, decimals, token program checks on every sensitive ix
 - Double-pay prevention (`AlreadyFunded`)
 - Invalid status transitions rejected
+- Credentials pasted in chat are compromised — rotate Neon/Upstash tokens after setup
+- Redis: never FLUSHDB/FLUSHALL; rate-limit FAIL_CLOSED if Redis is down
+- Payments: never confirm from Redis cache alone; Solana is fund truth
 
 ## Integrity
 

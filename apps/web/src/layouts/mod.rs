@@ -26,6 +26,7 @@ pub fn MainLayout() -> Element {
                     Link { to: Route::CurrencySelection {}, "Currency" }
                     Link { to: Route::TransactionHistory {}, "Transactions" }
                     Link { to: Route::Settings {}, "Settings" }
+                    Link { to: Route::InfrastructureAdmin {}, "Infra" }
                 }
                 div {
                     style: "display: flex; gap: 0.75rem; align-items: center;",

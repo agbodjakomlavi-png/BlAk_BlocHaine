@@ -32,6 +32,8 @@ pub enum Route {
         TransactionHistory {},
         #[route("/settings")]
         Settings {},
+        #[route("/admin/infrastructure")]
+        InfrastructureAdmin {},
 }
 
 pub fn App() -> Element {

@@ -25,7 +25,12 @@ pub fn build_router(state: AppState) -> Router {
 
     Router::new()
         .route("/health", get(health::health))
+        .route("/health/live", get(health::live))
+        .route("/health/ready", get(health::ready))
+        .route("/health/dependencies", get(health::dependencies))
         .route("/ready", get(health::ready))
+        .route("/version", get(health::version))
+        .route("/metrics", get(health::metrics))
         .route("/api/v1/agreements", post(agreements::create))
         .route("/api/v1/agreements/{id}", get(agreements::get))
         .route("/api/v1/agreements/{id}/accept", post(agreements::accept))
