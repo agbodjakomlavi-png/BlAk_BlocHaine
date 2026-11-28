@@ -13,6 +13,8 @@ Infrastructure internationale d'accords numériques, de séquestre on-chain (Sol
 
 ## Stack
 
+**Langage unique du produit : Rust.** Pas de backend Python / Node / JavaScript applicatif.
+
 | Couche | Techno |
 |--------|--------|
 | Langage | Rust stable |

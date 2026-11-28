@@ -70,7 +70,6 @@ Official Devnet mints (Circle docs):
 
 ```text
 rustup target add wasm32-unknown-unknown
-python scripts/scaffold_foundations.py
 cargo fmt --all
 cargo check --workspace
 cargo test --workspace
@@ -78,6 +77,8 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo check -p agreement_web --target wasm32-unknown-unknown
 git init
 ```
+
+Stack applicatif : **Rust uniquement** (Axum, Dioxus, SQLx, Anchor). Aucun runtime Python dans le produit.
 
 `anchor build` / `dx build` **not executed** (CLIs absent).
 
