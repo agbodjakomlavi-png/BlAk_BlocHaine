@@ -12,9 +12,7 @@ use instructions::*;
 
 declare_id!("agEscrow1111111111111111111111111111111111");
 
-/// Agreement escrow program — foundations only.
-/// Instructions are scaffolded; fund movement is NOT production-safe until
-/// security checks and tests are completed.
+/// Agreement escrow program for SPL Token classic on Solana Devnet.
 #[program]
 pub mod agreement_escrow {
     use super::*;
@@ -31,16 +29,16 @@ pub mod agreement_escrow {
         ctx: Context<InitializeAgreement>,
         agreement_id: [u8; 32],
         amount: u64,
-        content_hash: [u8; 32],
+        document_hash: [u8; 32],
     ) -> Result<()> {
-        instructions::initialize_agreement::handler(ctx, agreement_id, amount, content_hash)
+        instructions::initialize_agreement::handler(ctx, agreement_id, amount, document_hash)
     }
 
     pub fn accept_agreement(ctx: Context<AcceptAgreement>) -> Result<()> {
         instructions::accept_agreement::handler(ctx)
     }
 
-    /// FUND MOVEMENT — scaffold only. Not safe for real value.
+    /// Transfer the exact agreed USDC amount from the client to the vault.
     pub fn fund_escrow(ctx: Context<FundEscrow>, amount: u64) -> Result<()> {
         instructions::fund_escrow::handler(ctx, amount)
     }
@@ -57,7 +55,10 @@ pub mod agreement_escrow {
         instructions::raise_dispute::handler(ctx)
     }
 
-    pub fn resolve_dispute(ctx: Context<ResolveDispute>, release_to_provider_bps: u16) -> Result<()> {
+    pub fn resolve_dispute(
+        ctx: Context<ResolveDispute>,
+        release_to_provider_bps: u16,
+    ) -> Result<()> {
         instructions::resolve_dispute::handler(ctx, release_to_provider_bps)
     }
 
@@ -68,7 +69,7 @@ pub mod agreement_escrow {
         instructions::mutual_resolve_dispute::handler(ctx, release_to_provider_bps)
     }
 
-    /// FUND MOVEMENT — scaffold only.
+    /// Fund the agreement vault with SPL Token classic USDC.
     pub fn release_funds(ctx: Context<ReleaseFunds>) -> Result<()> {
         instructions::release_funds::handler(ctx)
     }

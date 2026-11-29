@@ -26,36 +26,40 @@ impl AssetConfig {
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, PartialEq, Eq)]
 pub enum AgreementStatus {
-    Initialized,
+    Proposed,
     Accepted,
     Funded,
     Delivered,
-    DeliveryAccepted,
     Disputed,
-    Resolved,
-    Released,
+    Completed,
     Refunded,
+    PartiallySettled,
+    Cancelled,
+    Expired,
 }
 
 #[account]
 pub struct AgreementAccount {
     pub agreement_id: [u8; 32],
+    pub document_hash: [u8; 32],
     pub client: Pubkey,
     pub provider: Pubkey,
     pub arbitrator: Pubkey,
     pub mint: Pubkey,
     pub amount: u64,
     pub funded_amount: u64,
-    pub content_hash: [u8; 32],
+    pub released_amount: u64,
+    pub refunded_amount: u64,
     pub evidence_hash: [u8; 32],
     pub status: AgreementStatus,
     pub client_accepted: bool,
     pub provider_accepted: bool,
+    pub delivery_accepted: bool,
     pub bump: u8,
 }
 
 impl AgreementAccount {
-    pub const LEN: usize = 8 + 32 + 32 + 32 + 32 + 32 + 8 + 8 + 32 + 32 + 1 + 1 + 1 + 1;
+    pub const LEN: usize = 8 + 32 + 32 + 32 + 32 + 32 + 32 + 8 + 8 + 8 + 8 + 32 + 1 + 1 + 1 + 1 + 1;
 }
 
 /// PDA authority for the vault token account.

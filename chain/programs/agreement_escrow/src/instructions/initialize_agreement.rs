@@ -1,9 +1,13 @@
-use crate::constants::{AGREEMENT_SEED, ASSET_SEED, CONFIG_SEED};
+use crate::constants::{AGREEMENT_SEED, ASSET_SEED, CONFIG_SEED, VAULT_AUTH_SEED};
 use crate::errors::EscrowError;
 use crate::events::AgreementInitialized;
+use crate::state::VaultAuthority;
 use crate::state::{AgreementAccount, AgreementStatus, AssetConfig, PlatformConfig};
 use anchor_lang::prelude::*;
-use anchor_spl::token::Mint;
+use anchor_spl::{
+    associated_token::AssociatedToken,
+    token::{Mint, Token, TokenAccount},
+};
 
 #[derive(Accounts)]
 #[instruction(agreement_id: [u8; 32])]
@@ -32,6 +36,23 @@ pub struct InitializeAgreement<'info> {
         bump
     )]
     pub agreement: Account<'info, AgreementAccount>,
+    #[account(
+        init,
+        payer = client,
+        space = VaultAuthority::LEN,
+        seeds = [VAULT_AUTH_SEED, agreement.key().as_ref()],
+        bump
+    )]
+    pub vault_authority: Account<'info, VaultAuthority>,
+    #[account(
+        init,
+        payer = client,
+        associated_token::mint = mint,
+        associated_token::authority = vault_authority
+    )]
+    pub vault_token_account: Account<'info, TokenAccount>,
+    pub token_program: Program<'info, Token>,
+    pub associated_token_program: Program<'info, AssociatedToken>,
     pub system_program: Program<'info, System>,
 }
 
@@ -39,29 +60,40 @@ pub fn handler(
     ctx: Context<InitializeAgreement>,
     agreement_id: [u8; 32],
     amount: u64,
-    content_hash: [u8; 32],
+    document_hash: [u8; 32],
 ) -> Result<()> {
     require!(amount > 0, EscrowError::InvalidAmount);
+    require!(document_hash != [0u8; 32], EscrowError::InvalidDocumentHash);
     require!(
         ctx.accounts.mint.decimals == ctx.accounts.asset_config.decimals,
         EscrowError::DecimalMismatch
     );
+    require!(
+        ctx.accounts.mint.to_account_info().owner == &ctx.accounts.token_program.key(),
+        EscrowError::Token2022Forbidden
+    );
     let a = &mut ctx.accounts.agreement;
     a.agreement_id = agreement_id;
+    a.document_hash = document_hash;
     a.client = ctx.accounts.client.key();
     a.provider = ctx.accounts.provider.key();
     a.arbitrator = ctx.accounts.arbitrator.key();
     a.mint = ctx.accounts.mint.key();
     a.amount = amount;
     a.funded_amount = 0;
-    a.content_hash = content_hash;
     a.evidence_hash = [0u8; 32];
-    a.status = AgreementStatus::Initialized;
+    a.released_amount = 0;
+    a.refunded_amount = 0;
+    a.status = AgreementStatus::Proposed;
     a.client_accepted = false;
     a.provider_accepted = false;
+    a.delivery_accepted = false;
     a.bump = ctx.bumps.agreement;
+    ctx.accounts.vault_authority.agreement = ctx.accounts.agreement.key();
+    ctx.accounts.vault_authority.bump = ctx.bumps.vault_authority;
     emit!(AgreementInitialized {
         agreement_id,
+        document_hash,
         client: a.client,
         provider: a.provider,
         amount,

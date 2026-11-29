@@ -11,13 +11,16 @@ pub struct ResolveDispute<'info> {
 }
 
 pub fn handler(ctx: Context<ResolveDispute>, release_to_provider_bps: u16) -> Result<()> {
-    require!(release_to_provider_bps <= 10_000, EscrowError::InvalidAmount);
+    require!(
+        release_to_provider_bps <= 10_000,
+        EscrowError::InvalidAmount
+    );
     let a = &mut ctx.accounts.agreement;
     require!(
         a.status == AgreementStatus::Disputed,
         EscrowError::InvalidStatusTransition
     );
-    a.status = AgreementStatus::Resolved;
+    a.status = AgreementStatus::PartiallySettled;
     emit!(DisputeResolved {
         agreement: a.key(),
         release_to_provider_bps,

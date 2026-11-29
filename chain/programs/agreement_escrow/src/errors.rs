@@ -26,4 +26,28 @@ pub enum EscrowError {
     UpgradeAuthorityProtected,
     #[msg("Instruction not enabled — foundations only")]
     NotEnabled,
+    #[msg("The agreement has not been accepted by both parties")]
+    PartiesNotAccepted,
+    #[msg("The document hash is invalid")]
+    InvalidDocumentHash,
+    #[msg("The evidence hash is invalid")]
+    InvalidEvidenceHash,
+    #[msg("The vault token account does not belong to the expected PDA")]
+    InvalidVaultOwner,
+    #[msg("The vault mint does not match the agreement mint")]
+    InvalidVaultMint,
+    #[msg("The destination account owner is invalid")]
+    InvalidDestination,
+    #[msg("The vault balance is insufficient")]
+    InsufficientVaultBalance,
+    #[msg("The agreement has already been released")]
+    AlreadyReleased,
+    #[msg("Only SPL Token classic is allowed")]
+    Token2022Forbidden,
+    #[msg("Funded amount mismatch")]
+    FundedAmountMismatch,
+    #[msg("Already accepted by this party")]
+    AlreadyAccepted,
+    #[msg("Platform is paused")]
+    PlatformPaused,
 }
