@@ -6,10 +6,10 @@ resolution = true
 skip-lint = false
 
 [programs.devnet]
-agreement_escrow = "agEscrow1111111111111111111111111111111111"
+agreement_escrow = "8PVpPYv9gRd7y9Zwez4a1Kf4D7MxUsGjxdotghkqqF5G"
 
 [programs.localnet]
-agreement_escrow = "agEscrow1111111111111111111111111111111111"
+agreement_escrow = "8PVpPYv9gRd7y9Zwez4a1Kf4D7MxUsGjxdotghkqqF5G"
 
 [registry]
 url = "https://api.apr.dev"

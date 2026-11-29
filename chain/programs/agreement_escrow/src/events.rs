@@ -37,6 +37,8 @@ pub struct EscrowFunded {
 pub struct DeliveryMarked {
     pub agreement: Pubkey,
     pub evidence_hash: [u8; 32],
+    pub evidence_ref: String,
+    pub review_deadline: i64,
 }
 
 #[event]

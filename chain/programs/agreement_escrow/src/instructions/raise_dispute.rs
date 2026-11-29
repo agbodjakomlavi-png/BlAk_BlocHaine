@@ -1,3 +1,4 @@
+use crate::constants::AGREEMENT_SEED;
 use crate::errors::EscrowError;
 use crate::events::DisputeRaised;
 use crate::state::{AgreementAccount, AgreementStatus};
@@ -6,7 +7,11 @@ use anchor_lang::prelude::*;
 #[derive(Accounts)]
 pub struct RaiseDispute<'info> {
     pub participant: Signer<'info>,
-    #[account(mut)]
+    #[account(
+        mut,
+        seeds = [AGREEMENT_SEED, agreement.client.as_ref(), agreement.agreement_id.as_ref()],
+        bump = agreement.bump
+    )]
     pub agreement: Account<'info, AgreementAccount>,
 }
 

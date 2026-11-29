@@ -1,67 +1,82 @@
 # Agreement Platform
 
-Infrastructure internationale d'accords numériques, de séquestre on-chain (Solana Devnet) et de règlements multidevises.
+Plateforme de fondation pour les accords numériques, le séquestre Solana Devnet et les règlements multidevises. Le dépôt contient un workspace Rust applicatif, une API Axum, une interface Dioxus et un workspace Anchor séparé.
 
-> **Phase actuelle : fondations.** Les modules sont initialisés, compilables côté workspace applicatif, et extensibles. Les mouvements de fonds on-chain ne sont **pas** activés.
+> **État : fondations / P0 en développement.** Les instructions Anchor de dépôt et de libération sont implémentées et les tests Rust passent. Le programme n'est pas déployé ni validé par des transactions Devnet. Son ID actuel est un placeholder de compilation : ne pas l'utiliser pour déployer ou recevoir des fonds. La résolution des litiges et le remboursement restent désactivés.
 
-## Architecture (4 moteurs)
+## Architecture
 
-1. **Agreement Engine** — création / versioning / acceptation
-2. **Integrity Engine** — RFC 8785 + SHA-256
-3. **Global Settlement Engine** — devises, FX, escrow Solana
-4. **Agent Payment Interface** — x402 V2 (micropaiements API, séparé de l'escrow)
+1. **Agreement Engine** — création et cycle de vie des accords
+2. **Integrity Engine** — sérialisation canonique RFC 8785 et SHA-256
+3. **Settlement Engines** — devises, FX et intégrations de paiement
+4. **Agent Payment Interface** — adaptateur x402 V2, séparé du séquestre
 
-## Stack
+| Couche | Technologie |
+|---|---|
+| Langage | Rust |
+| API | Axum, Tokio, SQLx |
+| Interface | Dioxus (WebAssembly) |
+| Base de données | PostgreSQL 16 |
+| Programme on-chain | Anchor, workspace `chain/` séparé |
+| Séquestre P0 | SPL Token classique, USDC Devnet uniquement |
 
-**Langage unique du produit : Rust.** Pas de backend Python / Node / JavaScript applicatif.
+Les montants du programme on-chain sont des entiers atomiques `u64`. Le programme exclut Token-2022 et Mainnet.
 
-| Couche | Techno |
-|--------|--------|
-| Langage | Rust stable |
-| API | Axum + Tokio + SQLx |
-| UI | Dioxus (WASM) |
-| DB | PostgreSQL 16 |
-| Chain | Anchor program `agreement_escrow` (workspace séparé) |
-| Actifs Devnet | USDC, EURC (mints Circle officiels) |
+## Prérequis
 
-## Démarrage rapide
+- Rust (toolchain du dépôt : `rust-toolchain.toml`)
+- Docker, si PostgreSQL local est nécessaire
+- `dioxus-cli` pour servir l'interface web
+- Solana CLI et Anchor pour compiler ou tester localement le programme on-chain
 
-```bash
-# DB locale
+## Démarrage de l'API
+
+Depuis la racine du dépôt :
+
+```powershell
+Copy-Item .env.example .env
 docker compose up -d
-
-# Copier l'env
-cp .env.example .env
-
-# Workspace applicatif
-cargo fmt --all
-cargo check
-cargo test
-cargo clippy --workspace --all-targets -- -D warnings
-
-# API
 cargo run -p agreement_api
-
-# Frontend (nécessite dioxus-cli)
-# cargo install dioxus-cli --locked
-# cd apps/web && dx serve
 ```
 
-## Workspaces
+L'API écoute par défaut sur `http://localhost:8080`. PostgreSQL est facultatif au démarrage : sans base accessible, l'API fonctionne en mode dégradé. Les migrations SQL de `migrations/` doivent être appliquées pour les fonctions qui nécessitent la persistance.
 
-- **Applicatif** : `Cargo.toml` à la racine
-- **Anchor** : `chain/Cargo.toml` (exclu du workspace racine)
+Vérifications du workspace applicatif :
 
-## Équipe
+```powershell
+cargo fmt --all -- --check
+cargo check --workspace
+cargo test --workspace
+```
 
-Voir [docs/TEAM_RESPONSIBILITIES.md](docs/TEAM_RESPONSIBILITIES.md).
+## Interface web
 
-## Documentation
+Installer `dioxus-cli` conformément à sa documentation, puis depuis la racine :
 
-- [Architecture](docs/ARCHITECTURE.md)
-- [Développement](docs/DEVELOPMENT.md)
-- [Sécurité](docs/SECURITY.md)
-- [Smart contract](docs/SMART_CONTRACT.md)
-- [API](docs/API.md)
-- [Compatibilité](docs/COMPATIBILITY_MATRIX.md)
-- [Rapport d'initialisation](docs/INITIALIZATION_REPORT.md)
+```powershell
+Set-Location apps/web
+dx serve
+```
+
+Le serveur Dioxus affiche l'adresse locale dans le terminal.
+
+## Programme Anchor
+
+Le programme se trouve dans `chain/programs/agreement_escrow/`, hors du workspace applicatif.
+
+```powershell
+cargo fmt --manifest-path chain/Cargo.toml -- --check
+cargo test --manifest-path chain/programs/agreement_escrow/Cargo.toml --locked
+```
+
+Ces tests Rust ne remplacent ni `anchor build`, ni des tests d'intégration, ni une validation Devnet. Le harnais `anchor test` n'est pas encore configuré. Avant tout déploiement, générer une vraie clé de programme, synchroniser son ID dans `declare_id!` et `chain/Anchor.toml`, installer/configurer Solana CLI et Anchor, puis faire vérifier la configuration et les comptes sur Devnet. Ne jamais réutiliser une adresse Mainnet.
+
+## Workspaces et documentation
+
+- Workspace Rust applicatif : `Cargo.toml` à la racine
+- Workspace Anchor : `chain/Cargo.toml`
+- Développement : [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)
+- Architecture : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- Contrat : [docs/SMART_CONTRACT.md](docs/SMART_CONTRACT.md)
+- Sécurité : [docs/SECURITY.md](docs/SECURITY.md)
+- Recherche technique : [docs/research/](docs/research/)

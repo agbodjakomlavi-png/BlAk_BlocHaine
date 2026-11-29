@@ -1,4 +1,4 @@
-use crate::constants::{AGREEMENT_SEED, ASSET_SEED, VAULT_AUTH_SEED};
+use crate::constants::{AGREEMENT_SEED, ASSET_SEED, USDC_DEVNET_MINT, VAULT_AUTH_SEED};
 use crate::errors::EscrowError;
 use crate::state::{AgreementAccount, AgreementStatus, AssetConfig, VaultAuthority};
 use anchor_lang::prelude::*;
@@ -6,7 +6,8 @@ use anchor_spl::token::{self, Mint, Token, TokenAccount, TransferChecked};
 
 #[derive(Accounts)]
 pub struct ReleaseFunds<'info> {
-    pub client: Signer<'info>,
+    /// CHECK: account identity is constrained by `has_one`; prior acceptance is stored on the agreement
+    pub client: UncheckedAccount<'info>,
     #[account(
         mut,
         has_one = client @ EscrowError::Unauthorized,
@@ -50,13 +51,19 @@ pub struct ReleaseFunds<'info> {
 
 pub fn handler(ctx: Context<ReleaseFunds>) -> Result<()> {
     let agreement = &ctx.accounts.agreement;
+    require_keys_eq!(
+        ctx.accounts.mint.key(),
+        USDC_DEVNET_MINT,
+        EscrowError::UnsupportedMint
+    );
     require!(
         agreement.status == AgreementStatus::Delivered,
         EscrowError::InvalidStatusTransition
     );
+    let review_period_ended = Clock::get()?.unix_timestamp >= agreement.review_deadline;
     require!(
-        agreement.delivery_accepted,
-        EscrowError::InvalidStatusTransition
+        agreement.delivery_accepted || review_period_ended,
+        EscrowError::ReviewPeriodActive
     );
     require!(agreement.released_amount == 0, EscrowError::AlreadyReleased);
     require!(
@@ -64,8 +71,16 @@ pub fn handler(ctx: Context<ReleaseFunds>) -> Result<()> {
         EscrowError::FundedAmountMismatch
     );
     require!(
-        ctx.accounts.vault_token_account.amount == agreement.amount,
+        ctx.accounts.vault_token_account.amount >= agreement.amount,
         EscrowError::InsufficientVaultBalance
+    );
+    require_keys_eq!(
+        ctx.accounts.vault_token_account.key(),
+        anchor_spl::associated_token::get_associated_token_address(
+            &ctx.accounts.vault_authority.key(),
+            &ctx.accounts.mint.key()
+        ),
+        EscrowError::InvalidVaultOwner
     );
     require!(
         ctx.accounts.mint.decimals == ctx.accounts.asset_config.decimals,
@@ -76,7 +91,7 @@ pub fn handler(ctx: Context<ReleaseFunds>) -> Result<()> {
         EscrowError::Token2022Forbidden
     );
 
-    let amount = ctx.accounts.vault_token_account.amount;
+    let amount = agreement.amount;
     let agreement_key = ctx.accounts.agreement.key();
     let bump = ctx.accounts.vault_authority.bump;
     let seeds = [VAULT_AUTH_SEED, agreement_key.as_ref(), &[bump]];
@@ -90,7 +105,7 @@ pub fn handler(ctx: Context<ReleaseFunds>) -> Result<()> {
     let cpi = CpiContext::new_with_signer(
         ctx.accounts.token_program.to_account_info(),
         transfer,
-        signer_seeds,
+        &signer_seeds,
     );
     token::transfer_checked(cpi, amount, ctx.accounts.mint.decimals)?;
 

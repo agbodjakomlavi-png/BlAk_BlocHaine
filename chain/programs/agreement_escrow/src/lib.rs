@@ -10,7 +10,8 @@ pub mod state;
 
 use instructions::*;
 
-declare_id!("agEscrow1111111111111111111111111111111111");
+// Build-only placeholder. Replace with the public key generated for deployment.
+declare_id!("8PVpPYv9gRd7y9Zwez4a1Kf4D7MxUsGjxdotghkqqF5G");
 
 /// Agreement escrow program for SPL Token classic on Solana Devnet.
 #[program]
@@ -43,8 +44,12 @@ pub mod agreement_escrow {
         instructions::fund_escrow::handler(ctx, amount)
     }
 
-    pub fn mark_delivered(ctx: Context<MarkDelivered>, evidence_hash: [u8; 32]) -> Result<()> {
-        instructions::mark_delivered::handler(ctx, evidence_hash)
+    pub fn mark_delivered(
+        ctx: Context<MarkDelivered>,
+        evidence_hash: [u8; 32],
+        evidence_ref: String,
+    ) -> Result<()> {
+        instructions::mark_delivered::handler(ctx, evidence_hash, evidence_ref)
     }
 
     pub fn accept_delivery(ctx: Context<AcceptDelivery>) -> Result<()> {
