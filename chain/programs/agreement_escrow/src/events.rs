@@ -15,6 +15,7 @@ pub struct AssetRegistered {
 #[event]
 pub struct AgreementInitialized {
     pub agreement_id: [u8; 32],
+    pub document_hash: [u8; 32],
     pub client: Pubkey,
     pub provider: Pubkey,
     pub amount: u64,
@@ -36,6 +37,19 @@ pub struct EscrowFunded {
 pub struct DeliveryMarked {
     pub agreement: Pubkey,
     pub evidence_hash: [u8; 32],
+}
+
+#[event]
+pub struct DeliveryAccepted {
+    pub agreement: Pubkey,
+    pub client: Pubkey,
+}
+
+#[event]
+pub struct FundsReleased {
+    pub agreement: Pubkey,
+    pub provider: Pubkey,
+    pub amount: u64,
 }
 
 #[event]

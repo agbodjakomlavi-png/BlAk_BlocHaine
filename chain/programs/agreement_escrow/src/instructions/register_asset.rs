@@ -30,6 +30,10 @@ pub struct RegisterAsset<'info> {
 
 pub fn handler(ctx: Context<RegisterAsset>, decimals: u8) -> Result<()> {
     require!(
+        ctx.accounts.mint.to_account_info().owner == &ctx.accounts.token_program.key(),
+        EscrowError::Token2022Forbidden
+    );
+    require!(
         ctx.accounts.mint.decimals == decimals,
         EscrowError::DecimalMismatch
     );

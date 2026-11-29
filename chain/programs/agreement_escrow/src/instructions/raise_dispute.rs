@@ -20,9 +20,7 @@ pub fn handler(ctx: Context<RaiseDispute>) -> Result<()> {
     require!(
         matches!(
             a.status,
-            AgreementStatus::Funded
-                | AgreementStatus::Delivered
-                | AgreementStatus::DeliveryAccepted
+            AgreementStatus::Funded | AgreementStatus::Delivered
         ),
         EscrowError::InvalidStatusTransition
     );
