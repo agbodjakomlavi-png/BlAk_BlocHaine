@@ -15,14 +15,24 @@ Cargo.lock.bak
 .env
 .env.local
 .env.*.local
+.env.development
+.env.staging
+.env.production
+!.env.example
+!.env.development.example
+!.env.staging.example
 *.pem
 *.key
 id.json
 keypair.json
+backups/
+*.dump
+*.sql.gz
 
-# IDE / OS
+# IDE / OS / local agent
 .idea/
 .vscode/
+.cursor/
 *.swp
 .DS_Store
 Thumbs.db

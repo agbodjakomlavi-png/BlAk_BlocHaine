@@ -1,0 +1,25 @@
+name: Security
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+
+jobs:
+  secret-scan:
+    name: Secret pattern scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reject committed env secrets
+        run: |
+          set -euo pipefail
+          if git ls-files | grep -E '(^|/)\.env$|(^|/)\.env\.(development|staging|production)$'; then
+            echo "Refusing tracked secret env files"
+            exit 1
+          fi
+          if git grep -nE 'npg_[A-Za-z0-9]+|redis://default:[A-Za-z0-9]+@|sb_secret_' -- ':!.github/workflows/security.yml' ':!docs/**' 2>/dev/null; then
+            echo "Possible secret material found in tracked files"
+            exit 1
+          fi
+          echo "OK: no obvious committed secrets"
