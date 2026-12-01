@@ -50,4 +50,10 @@ pub enum EscrowError {
     AlreadyAccepted,
     #[msg("Platform is paused")]
     PlatformPaused,
+    #[msg("Only the Devnet USDC mint is supported")]
+    UnsupportedMint,
+    #[msg("Evidence reference is empty or too long")]
+    InvalidEvidenceRef,
+    #[msg("The delivery review period is still active")]
+    ReviewPeriodActive,
 }

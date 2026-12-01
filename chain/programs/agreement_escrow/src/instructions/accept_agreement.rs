@@ -17,6 +17,10 @@ pub struct AcceptAgreement<'info> {
 
 pub fn handler(ctx: Context<AcceptAgreement>) -> Result<()> {
     let a = &mut ctx.accounts.agreement;
+    require!(
+        a.status == AgreementStatus::Proposed,
+        EscrowError::InvalidStatusTransition
+    );
     let key = ctx.accounts.participant.key();
     if key == a.client {
         require!(!a.client_accepted, EscrowError::AlreadyAccepted);
@@ -28,10 +32,6 @@ pub fn handler(ctx: Context<AcceptAgreement>) -> Result<()> {
         return err!(EscrowError::Unauthorized);
     }
     if a.client_accepted && a.provider_accepted {
-        require!(
-            a.status == AgreementStatus::Proposed,
-            EscrowError::InvalidStatusTransition
-        );
         a.status = AgreementStatus::Accepted;
     }
     emit!(AgreementAccepted {

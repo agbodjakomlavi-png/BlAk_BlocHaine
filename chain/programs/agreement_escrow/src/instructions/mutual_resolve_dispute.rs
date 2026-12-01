@@ -1,5 +1,6 @@
+use crate::constants::AGREEMENT_SEED;
 use crate::errors::EscrowError;
-use crate::state::{AgreementAccount, AgreementStatus};
+use crate::state::AgreementAccount;
 use anchor_lang::prelude::*;
 
 #[derive(Accounts)]
@@ -9,22 +10,13 @@ pub struct MutualResolveDispute<'info> {
     #[account(
         mut,
         has_one = client @ EscrowError::Unauthorized,
-        has_one = provider @ EscrowError::Unauthorized
+        has_one = provider @ EscrowError::Unauthorized,
+        seeds = [AGREEMENT_SEED, agreement.client.as_ref(), agreement.agreement_id.as_ref()],
+        bump = agreement.bump
     )]
     pub agreement: Account<'info, AgreementAccount>,
 }
 
-pub fn handler(ctx: Context<MutualResolveDispute>, release_to_provider_bps: u16) -> Result<()> {
-    require!(
-        release_to_provider_bps <= 10_000,
-        EscrowError::InvalidAmount
-    );
-    let a = &mut ctx.accounts.agreement;
-    require!(
-        a.status == AgreementStatus::Disputed,
-        EscrowError::InvalidStatusTransition
-    );
-    a.status = AgreementStatus::PartiallySettled;
-    let _ = release_to_provider_bps;
-    Ok(())
+pub fn handler(_ctx: Context<MutualResolveDispute>, _release_to_provider_bps: u16) -> Result<()> {
+    err!(EscrowError::NotEnabled)
 }

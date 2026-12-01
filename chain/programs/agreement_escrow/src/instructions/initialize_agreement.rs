@@ -1,4 +1,6 @@
-use crate::constants::{AGREEMENT_SEED, ASSET_SEED, CONFIG_SEED, VAULT_AUTH_SEED};
+use crate::constants::{
+    AGREEMENT_SEED, ASSET_SEED, CONFIG_SEED, USDC_DEVNET_MINT, VAULT_AUTH_SEED,
+};
 use crate::errors::EscrowError;
 use crate::events::AgreementInitialized;
 use crate::state::VaultAuthority;
@@ -63,6 +65,11 @@ pub fn handler(
     document_hash: [u8; 32],
 ) -> Result<()> {
     require!(amount > 0, EscrowError::InvalidAmount);
+    require_keys_eq!(
+        ctx.accounts.mint.key(),
+        USDC_DEVNET_MINT,
+        EscrowError::UnsupportedMint
+    );
     require!(document_hash != [0u8; 32], EscrowError::InvalidDocumentHash);
     require!(
         ctx.accounts.mint.decimals == ctx.accounts.asset_config.decimals,
@@ -72,6 +79,9 @@ pub fn handler(
         ctx.accounts.mint.to_account_info().owner == &ctx.accounts.token_program.key(),
         EscrowError::Token2022Forbidden
     );
+    let agreement_key = ctx.accounts.agreement.key();
+    let client = ctx.accounts.client.key();
+    let provider = ctx.accounts.provider.key();
     let a = &mut ctx.accounts.agreement;
     a.agreement_id = agreement_id;
     a.document_hash = document_hash;
@@ -82,6 +92,8 @@ pub fn handler(
     a.amount = amount;
     a.funded_amount = 0;
     a.evidence_hash = [0u8; 32];
+    a.evidence_ref = String::new();
+    a.review_deadline = 0;
     a.released_amount = 0;
     a.refunded_amount = 0;
     a.status = AgreementStatus::Proposed;
@@ -89,13 +101,13 @@ pub fn handler(
     a.provider_accepted = false;
     a.delivery_accepted = false;
     a.bump = ctx.bumps.agreement;
-    ctx.accounts.vault_authority.agreement = ctx.accounts.agreement.key();
+    ctx.accounts.vault_authority.agreement = agreement_key;
     ctx.accounts.vault_authority.bump = ctx.bumps.vault_authority;
     emit!(AgreementInitialized {
         agreement_id,
         document_hash,
-        client: a.client,
-        provider: a.provider,
+        client,
+        provider,
         amount,
     });
     Ok(())

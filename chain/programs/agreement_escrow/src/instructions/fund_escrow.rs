@@ -1,4 +1,6 @@
-use crate::constants::{AGREEMENT_SEED, ASSET_SEED, CONFIG_SEED, VAULT_AUTH_SEED};
+use crate::constants::{
+    AGREEMENT_SEED, ASSET_SEED, CONFIG_SEED, USDC_DEVNET_MINT, VAULT_AUTH_SEED,
+};
 use crate::errors::EscrowError;
 use crate::state::{
     AgreementAccount, AgreementStatus, AssetConfig, PlatformConfig, VaultAuthority,
@@ -53,6 +55,11 @@ pub fn handler(ctx: Context<FundEscrow>, amount: u64) -> Result<()> {
     let agreement = &ctx.accounts.agreement;
     require!(!ctx.accounts.config.paused, EscrowError::PlatformPaused);
     require!(amount > 0, EscrowError::InvalidAmount);
+    require_keys_eq!(
+        ctx.accounts.mint.key(),
+        USDC_DEVNET_MINT,
+        EscrowError::UnsupportedMint
+    );
     require!(
         agreement.status == AgreementStatus::Accepted,
         EscrowError::InvalidStatusTransition
@@ -71,6 +78,14 @@ pub fn handler(ctx: Context<FundEscrow>, amount: u64) -> Result<()> {
     );
     require!(agreement.funded_amount == 0, EscrowError::AlreadyFunded);
     require!(amount == agreement.amount, EscrowError::InvalidAmount);
+    require_keys_eq!(
+        ctx.accounts.vault_token_account.key(),
+        anchor_spl::associated_token::get_associated_token_address(
+            &ctx.accounts.vault_authority.key(),
+            &ctx.accounts.mint.key()
+        ),
+        EscrowError::InvalidVaultOwner
+    );
     require!(
         ctx.accounts.client_token_account.amount >= amount,
         EscrowError::InsufficientVaultBalance
